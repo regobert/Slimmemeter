@@ -24,6 +24,9 @@
 
 - Thermostaat (Remeha, Zone1): week 1 = zo 22 nov t/m za 28 nov 2026 met verlaging: 18,5 °C van 21:00 tot 07:30, 19,5 °C overdag.
   Week 2 = zo 29 nov t/m za 5 dec: dag en nacht 19,5 °C. Daarna vergelijken (ketelgas 05–09 u, ketel_in, WP-stroom, per graaddag, in euro's).
+- Week 1 (22–28 nov) was streng koud (daggemiddeld −3,2 tot +1,6 °C): 74 m³ gas; 25–28 nov stond de warmtepomp helemaal uit
+  (alleen ketel, ~0,5–0,65 m³/uur dag én nacht). Week-1-gegevens zeggen daardoor vooral iets over nachtverlaging met alleen de ketel.
+  Herinnering voor de vergelijking: zo 6 dec 09:30.
 - Uitgangspunt uit de analyse van 20 okt–21 nov: warmte/dag ≈ 104 − 6,6 × T_buiten kWh (≈ 274 W/K), COP nov 4,2;
   op koude dagen ~1 m³ extra ketelgas tussen 05 en 09 u.
 
