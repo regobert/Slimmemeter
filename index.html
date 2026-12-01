@@ -888,7 +888,19 @@
         </div>
       </div>
 
-      <div class="hint" id="vastHint" style="margin-top:12px;">Vast contract: de tarieven hierboven gelden voor de hele looptijd. (Overheidsheffingen en netbeheer kunnen per 1 januari wijzigen.)</div>
+      <div class="hint" id="vastHint" style="margin-top:12px;">Vast contract: de leveringstarieven gelden voor de hele looptijd. Overheidsheffingen en netbeheer kunnen per 1 januari wijzigen: vul die hieronder in bij "Prijswijziging".</div>
+      <div class="section-title">Prijswijziging tijdens het contract (bijv. per 1 januari)</div>
+      <div class="hint">Vanaf de gekozen maand gelden deze prijzen in plaats van die hierboven, tot een volgende wijziging. Vul alleen in wat verandert; lege velden blijven gelijk. Prijzen incl. btw en energiebelasting; vaste bedragen per maand.</div>
+      <div class="table-scroll">
+      <table class="mini-table" id="changeTable">
+        <thead><tr><th>Vanaf</th><th>Normaal</th><th>Dal</th><th>Terug</th><th>Terugl.kosten</th><th>Gas</th><th>Vast lev. /mnd</th><th>Netbeheer /mnd</th><th>Verm. EB /mnd</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <div class="row-actions" style="margin-top:8px;">
+        <input type="month" id="newChangeMonth" class="field" style="padding:6px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
+        <button class="icon-btn" id="addChangeBtn" type="button">＋ Prijswijziging toevoegen</button>
+      </div>
       <div id="monthTariffBlock">
       <div class="section-title">Maandtarieven (variabel / dynamisch contract)</div>
       <div class="hint">Per maand overschrijven deze tarieven de vaste tarieven hierboven. Lege velden = tarief van het contract. Snel invullen: plak de maandelijkse e-mail van je leverancier op het tabblad "E-mail plakken".</div>
@@ -1149,6 +1161,9 @@
   const GAS_MONTH_WEIGHTS = [0.165, 0.145, 0.120, 0.075, 0.040, 0.020, 0.015, 0.015, 0.030, 0.075, 0.130, 0.170];
   const ELEC_NET_WEIGHTS  = [0.115, 0.100, 0.085, 0.065, 0.050, 0.045, 0.045, 0.050, 0.065, 0.095, 0.135, 0.150];
   const RATE_FIELDS = ["elecPeak", "elecOffPeak", "feedInRate", "gasRate"];
+  // velden van een prijswijziging; vaste bedragen worden per dag opgeslagen (in het formulier per maand)
+  const CHANGE_FIELDS = ["elecPeak", "elecOffPeak", "feedInRate", "feedInCost", "gasRate", "fixedSupplyDay", "gridDay", "taxCreditDay"];
+  const CHANGE_PER_MONTH = { fixedSupplyDay: 1, gridDay: 1, taxCreditDay: 1 };
 
   const TARIFF_DEFAULTS = {
     tariffType: "double", elecPeak: 0.2850, elecOffPeak: 0.2650, feedInRate: 0.0550, feedInCost: 0,
@@ -1373,6 +1388,10 @@
   function tariffsFor(k) {
     const c = contractFor(k);
     const t = Object.assign({}, TARIFF_DEFAULTS, c);
+    // prijswijziging tijdens het contract (bijv. heffingen per 1 januari): de laatste wijziging in of vóór deze maand
+    const wz = c.wijzigingen || {}, wk = Object.keys(wz).filter(x => x <= k.slice(0, 7)).sort().pop();
+    if (wk) CHANGE_FIELDS.forEach(f => { const v = wz[wk][f]; if (v !== null && v !== undefined && v !== "" && isFinite(v)) t[f] = +v; });
+    if (t.taxCreditDay > 0) t.taxCreditDay = -t.taxCreditDay;
     const mt = (c.soort === "vast" ? {} : c.maandTarieven) || {}, mk = k.slice(0, 7);
     let m = mt[mk];
     if (!m) { // geen tarief voor deze maand: laatst bekende maand ervoor (of anders de eerste erna)
@@ -2012,6 +2031,19 @@
       mt[m] = row;
     });
     c.maandTarieven = mt;
+    const wz = {};
+    document.querySelectorAll("#changeTable tbody tr").forEach(tr => {
+      const m = tr.dataset.month, row = {};
+      tr.querySelectorAll("input").forEach(inp => {
+        let n = fieldNum(inp.value); if (n === null) return;
+        const f = inp.dataset.f;
+        if (CHANGE_PER_MONTH[f]) n = +(n * 12 / 365).toFixed(6);
+        if (f === "taxCreditDay") n = -Math.abs(n);
+        row[f] = n;
+      });
+      wz[m] = row;
+    });
+    c.wijzigingen = wz;
   }
 
   function fillForm() {
@@ -2051,6 +2083,28 @@
       tdd.appendChild(del); tr.appendChild(tdd);
       tb.appendChild(tr);
     });
+    // prijswijzigingen
+    const ct = document.querySelector("#changeTable tbody");
+    ct.innerHTML = "";
+    Object.keys(c.wijzigingen || {}).sort().forEach(m => {
+      const r = c.wijzigingen[m] || {}, tr = document.createElement("tr");
+      tr.dataset.month = m;
+      const td0 = document.createElement("td"); td0.textContent = fmtMonth(m); tr.appendChild(td0);
+      CHANGE_FIELDS.forEach(f => {
+        const td = document.createElement("td"), inp = document.createElement("input");
+        inp.type = "number"; inp.step = "0.0001"; inp.dataset.f = f; inp.style.width = "78px";
+        const toForm = v => CHANGE_PER_MONTH[f] ? +(Math.abs(v) * 365 / 12).toFixed(2) * (f === "taxCreditDay" ? -1 : 1) : v;
+        inp.value = r[f] !== undefined ? toForm(r[f]) : ""; inp.placeholder = c[f] !== undefined ? String(toForm(c[f])) : "";
+        td.appendChild(inp); tr.appendChild(td);
+      });
+      const tdd = document.createElement("td"), del = document.createElement("button");
+      del.className = "del-btn"; del.textContent = "✕"; del.title = "Verwijder prijswijziging"; del.type = "button";
+      del.onclick = () => { readForm(); delete selContract().wijzigingen[m]; fillForm(); };
+      tdd.appendChild(del); tr.appendChild(tdd);
+      ct.appendChild(tr);
+    });
+    const nc = document.getElementById("newChangeMonth");
+    if (!nc.value) { const y = +todayKey().slice(0, 4) + (+todayKey().slice(5, 7) >= 7 ? 1 : 0); nc.value = y + "-01"; }
     // termijnbedragen voor de looptijd van dit contract
     const tt = document.querySelector("#termijnTable tbody");
     tt.innerHTML = "";
@@ -2260,6 +2314,15 @@
     readForm();
     const c = selContract(); c.maandTarieven = c.maandTarieven || {};
     if (!c.maandTarieven[m]) c.maandTarieven[m] = {};
+    fillForm();
+  };
+  document.getElementById("addChangeBtn").onclick = () => {
+    const m = document.getElementById("newChangeMonth").value;
+    if (!m) return;
+    readForm();
+    const c = selContract(); c.wijzigingen = c.wijzigingen || {};
+    if (m < c.start.slice(0, 7) || (c.end && m > c.end.slice(0, 7))) { alert("Deze maand valt buiten de looptijd van het contract."); return; }
+    if (!c.wijzigingen[m]) c.wijzigingen[m] = {};
     fillForm();
   };
   document.getElementById("saveContractBtn").onclick = () => { commit(); modal.classList.remove("open"); renderAll(); };
