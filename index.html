@@ -3742,6 +3742,32 @@
   /* ================= Start ================= */
   // opruimen: de vraagfunctie (eigen API-sleutel) is verwijderd; een eventueel opgeslagen sleutel weghalen
   try { localStorage.removeItem("energie_claude_key_v1"); localStorage.removeItem("energie_claude_notes_v1"); } catch (e) {}
+  // contract bijwerken via een link: ...#contract=<base64url JSON>. Het deel na # gaat niet naar de server;
+  // de gegevens blijven in deze browser. Vervangt een contract met dezelfde naam en startdatum.
+  (function () {
+    const m = /[#&]contract=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    let list;
+    try {
+      const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      const txt = new TextDecoder().decode(Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), ch => ch.charCodeAt(0)));
+      const js = JSON.parse(txt); list = Array.isArray(js) ? js : js.contracts;
+    } catch (e) { alert("Deze link bevat geen geldig contract."); return; }
+    list = (list || []).filter(raw => raw && /^\d{4}-\d{2}-\d{2}$/.test(raw.start || "")).map(raw => {
+      const c = normalizeContract(newContract(Object.assign({}, raw)));
+      delete c.demo; delete c.placeholder;
+      c.id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      return c;
+    });
+    if (!list.length) return;
+    if (!confirm("Contract bijwerken via deze link?\n\n" + list.map(c => "• " + c.naam).join("\n") +
+      "\n\nEen contract met dezelfde naam en startdatum wordt vervangen. Je andere contracten, termijnen en historie blijven staan.")) return;
+    list.forEach(c => { const i = contracts.findIndex(x => x.naam === c.naam && x.start === c.start); if (i >= 0) contracts[i] = c; else contracts.push(c); });
+    contracts = contracts.filter(c => !c.placeholder);
+    saveAll(); clearCostCache();
+    setTimeout(() => alert("✓ Contract bijgewerkt: " + list.map(c => c.naam).join(", ") + ". Maak een nieuwe back-up als je het ook op andere apparaten wilt hebben."), 300);
+  })();
   if (!ALL_DATES.length && histMonths().length) { state.mode = "year"; state.cursorDate = dataBounds()[1]; }
   renderAll();
   if (!ALL_DATES.length && !histMonths().length) document.getElementById("periodLabel").textContent = BRON_EIGEN ? "Nog geen verbruik toegevoegd" : "Geen data gevonden (alle_data.js)";

@@ -59,6 +59,8 @@
   Bij een vast contract neemt "E-mail plakken" geen tarieven over, alleen termijnbedragen.
 - Vermindering energiebelasting telt altijd als aftrekpost (ook als positief ingevuld; `fixedParts`, `readForm`, `normalizeContract`).
   `contractIssues` waarschuwt bij contracten vanaf 2022 (niet dynamisch) met stroom < € 0,18 (dal < 0,15) of gas < € 1,00: vaak excl. btw/EB.
+- Contract bijwerken via link: `#contract=<base64url JSON>` (zelfde vorm als een contractbestand); vraagt bevestiging, vervangt
+  op naam + startdatum, wist de hash. Het deel na # gaat niet naar de server — zet zo'n link nooit in de repository.
 - Bij twijfel over cijfers: vergelijk met de echte nota's; verschil van ~2% op gas komt door de
   calorische correctie (nota's) versus ruwe m³ (Excel/meter).
 
