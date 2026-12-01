@@ -57,6 +57,8 @@
 - Contractnamen worden automatisch gemaakt: leverancier + maand/jaar van de start.
 - Contractveld `soort`: `vast` (maandTarieven worden genegeerd en verborgen), `variabel`, `dynamisch`.
   Bij een vast contract neemt "E-mail plakken" geen tarieven over, alleen termijnbedragen.
+- Vermindering energiebelasting telt altijd als aftrekpost (ook als positief ingevuld; `fixedParts`, `readForm`, `normalizeContract`).
+  `contractIssues` waarschuwt bij contracten vanaf 2022 (niet dynamisch) met stroom < € 0,18 (dal < 0,15) of gas < € 1,00: vaak excl. btw/EB.
 - Bij twijfel over cijfers: vergelijk met de echte nota's; verschil van ~2% op gas komt door de
   calorische correctie (nota's) versus ruwe m³ (Excel/meter).
 

@@ -1452,9 +1452,9 @@
     return { supply, credit, fcost: ret * (+t.feedInCost || 0) };
   }
   function fixedParts(t, days) {
-    return { fSupply: (+t.fixedSupplyDay || 0) * days, fGrid: (+t.gridDay || 0) * days, fTax: (+t.taxCreditDay || 0) * days };
+    return { fSupply: (+t.fixedSupplyDay || 0) * days, fGrid: (+t.gridDay || 0) * days, fTax: -Math.abs(+t.taxCreditDay || 0) * days };
   }
-  const fixedDay = t => (+t.fixedSupplyDay || 0) + (+t.gridDay || 0) + (+t.taxCreditDay || 0);
+  const fixedDay = t => (+t.fixedSupplyDay || 0) + (+t.gridDay || 0) - Math.abs(+t.taxCreditDay || 0);
   function makePart(base, ep, fp, gasEur) {
     return Object.assign(base, ep, fp, { elec: ep.supply + ep.credit + ep.fcost, gas: gasEur, fixed: fp.fSupply + fp.fGrid + fp.fTax });
   }
@@ -2001,6 +2001,7 @@
     Object.entries(UNIT_FIELDS).forEach(([k, id]) => {
       const n = fieldNum(document.getElementById(id).value);
       c[k] = n === null ? TARIFF_DEFAULTS[k] : +(n * UNIT_FACTOR[unitOf(id)]).toFixed(6);
+      if (k === "taxCreditDay") c[k] = -Math.abs(c[k]); // altijd een aftrekpost
     });
     if (!c.start) c.start = todayKey();
     c.naam = autoName(c);
@@ -2092,6 +2093,11 @@
       r.push({ t: "rm", m: "naam is een bestandsnaam, geen leverancier" });
     if (DEFAULT_KEYS.every(k => Math.abs((+c[k] || 0) - TARIFF_DEFAULTS[k]) < 1e-9) && !Object.keys(c.maandTarieven || {}).length)
       r.push({ t: "fix", m: "tarieven invullen (nu standaardwaarden)" });
+    if (c.soort !== "dynamisch" && String(c.start || "") >= "2022") {
+      const lowE = +c.elecPeak < 0.18 || (c.tariffType !== "single" && +c.elecOffPeak < 0.15);
+      if (lowE) r.push({ t: "warn", m: "stroomprijs lijkt te laag (meestal € 0,22–0,40 per kWh incl. btw en energiebelasting) — staat er een bedrag exclusief btw of zonder energiebelasting?" });
+      if (+c.gasRate < 1.0) r.push({ t: "warn", m: "gasprijs lijkt te laag (meestal € 1,20–1,80 per m³ incl. btw en energiebelasting) — staat alleen de leveringsprijs erin?" });
+    }
     const first = all.find(o => o.naam === c.naam && o.start === c.start);
     if (first && first !== c) r.push({ t: "rm", m: "dubbel (kopie van een ander contract)" });
     else {
@@ -3297,6 +3303,7 @@
     if (c.leverancier === undefined) c.leverancier = supplierFromName(c.naam);
     if (!c.soort) c.soort = c.saldering === "geen" ? "dynamisch" : (Object.keys(c.maandTarieven || {}).length ? "variabel" : "vast");
     c.naam = autoName(c);
+    if (c.taxCreditDay > 0) c.taxCreditDay = -c.taxCreditDay; // vermindering energiebelasting is altijd negatief
     return c;
   }
   function updateNameHint() {
