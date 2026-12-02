@@ -62,7 +62,7 @@
 - Prijswijziging tijdens een contract (`c.wijzigingen["JJJJ-MM"]`, tabel `#changeTable`): geldt voor alle soorten contracten (ook vast),
   vanaf die maand tot een volgende wijziging; velden `CHANGE_FIELDS` (tarieven + vaste kosten, opgeslagen per dag, in het formulier per maand).
   Bedoeld voor heffingen/netbeheer per 1 januari. Volgorde in `tariffsFor`: contract → wijziging → maandTarieven.
-- Contract bijwerken via link: `#contract=<base64url JSON>` (zelfde vorm als een contractbestand); vraagt bevestiging, vervangt
+- Contract bijwerken via link: `#contract=<base64url JSON>` of plakken via `#pasteContractBtn` (`applyContractCode`); vraagt bevestiging, vervangt
   op naam + startdatum, wist de hash. Het deel na # gaat niet naar de server — zet zo'n link nooit in de repository.
 - Bij twijfel over cijfers: vergelijk met de echte nota's; verschil van ~2% op gas komt door de
   calorische correctie (nota's) versus ruwe m³ (Excel/meter).
