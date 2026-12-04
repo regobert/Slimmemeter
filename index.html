@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mijn Energie Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Mijn Energie" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="alle_data.js"></script>
@@ -586,13 +590,16 @@
     .wiz-more { margin-top: 16px; font-size: 0.85rem; }
     .wiz-more summary { cursor: pointer; color: var(--accent); font-weight: 600; }
     .wiz-more ul { margin: 8px 0 0; padding-left: 18px; line-height: 2; }
+    .brand h1 { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+    @media (max-width: 600px) { .brand-logo { width: 28px; height: 28px; } }
   </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
     <div class="brand">
-      <h1>⚡ Mijn Energie</h1>
+      <h1><img src="logo.svg" alt="" class="brand-logo" />Mijn Energie</h1>
       <span class="app-version" id="appVersion" title="Tijdstip waarop deze versie van het dashboard is gepubliceerd; ververs de pagina als dit niet de nieuwste is"></span>
     </div>
     <div class="top-actions">

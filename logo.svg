@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mijn Energie">
+  <rect width="512" height="512" rx="112" fill="#0b2a45"/>
+  <!-- zon -->
+  <circle cx="384" cy="128" r="46" fill="#fbbf24"/>
+  <g stroke="#fbbf24" stroke-width="16" stroke-linecap="round">
+    <line x1="384" y1="44" x2="384" y2="60"/><line x1="384" y1="196" x2="384" y2="212"/>
+    <line x1="300" y1="128" x2="316" y2="128"/><line x1="452" y1="128" x2="468" y2="128"/>
+    <line x1="325" y1="69" x2="336" y2="80"/><line x1="432" y1="176" x2="443" y2="187"/>
+    <line x1="443" y1="69" x2="432" y2="80"/><line x1="325" y1="187" x2="336" y2="176"/>
+  </g>
+  <!-- huis -->
+  <path d="M256 150 L84 290 L124 290 L124 432 L388 432 L388 290 L428 290 Z" fill="#ffffff"/>
+  <!-- bliksem (stroom) -->
+  <path d="M238 252 L176 352 L226 352 L208 418 L284 312 L234 312 L262 252 Z" fill="#16a34a"/>
+  <!-- vlam (gas) -->
+  <path d="M322 300 C300 330 282 350 282 378 C282 404 300 420 322 420 C346 420 362 402 362 378 C362 356 350 344 342 330 C338 346 332 352 324 354 C330 336 330 318 322 300 Z" fill="#ea580c"/>
+</svg>
