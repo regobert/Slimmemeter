@@ -12,6 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="alle_data.js"></script>
   <script src="remeha_data.js"></script>
+  <script src="historie_data.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -496,6 +497,8 @@
     .demo-band { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; padding: 8px 12px;
       border-radius: 12px; background: var(--return-soft); border: 1px solid var(--return); font-size: 0.82rem; }
     .demo-band .icon-btn { font-size: 0.78rem; padding: 5px 10px; }
+    .backup-band { background: color-mix(in srgb, var(--gas) 12%, var(--card)); border-color: color-mix(in srgb, var(--gas) 40%, var(--border)); }
+    .backup-band .btn-primary { font-size: 0.8rem; padding: 6px 12px; }
     .welcome-foot { font-size: 0.74rem; color: var(--muted); }
     .example-note { font-size: 0.76rem; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 6px 10px; margin: -2px 0 10px; }
     .link-btn { border: none; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
@@ -611,6 +614,13 @@
     </div>
   </div>
 
+  <div class="demo-band backup-band" id="backupBand" style="display:none;">
+    <span>💾 <span id="backupBandText"></span></span>
+    <span style="display:flex; gap:6px;">
+      <button type="button" class="btn-primary" id="backupNowBtn">Back-up maken</button>
+      <button type="button" class="icon-btn" id="backupLaterBtn">Later</button>
+    </span>
+  </div>
   <div class="demo-band" id="demoBand" style="display:none;">
     <span>🎬 <strong>Demo</strong> — <span id="demoBandText"></span></span>
     <button type="button" class="icon-btn" id="demoStopBtn">Demo stoppen en zelf beginnen</button>
@@ -1257,13 +1267,18 @@
   // dubbele id's (bug in eerdere versie bij PDF-upload) herstellen
   (function () { const seen = new Set(); contracts.forEach((c, i) => { if (!c.id || seen.has(c.id)) c.id = "c" + Date.now().toString(36) + i; seen.add(c.id); }); })();
   let termijnen = LS.get("energie_termijnen_v1", {});
-  let hist = LS.get("energie_hist_v1", {});
+  // historie: maandtotalen uit de repository (historie_data.js), aangevuld/overschreven met eigen uploads in deze browser
+  const REPO_HIST = BRON_EIGEN ? {} : (window.HISTORIE_DATA || {});
+  let hist = Object.assign({}, REPO_HIST, LS.get("energie_hist_v1", {}));
+  // in de browser alleen bewaren wat afwijkt van de repository
+  const ownHist = () => { const o = {}; Object.keys(hist).forEach(m => { if (!REPO_HIST[m] || JSON.stringify(REPO_HIST[m]) !== JSON.stringify(hist[m])) o[m] = hist[m]; }); return o; };
   let histTemp = LS.get("energie_histtemp_v1", {});
 
   function saveAll() {
     LS.set("energie_contracts_v1", contracts);
     LS.set("energie_termijnen_v1", termijnen);
-    LS.set("energie_hist_v1", hist);
+    LS.set("energie_hist_v1", ownHist());
+    try { checkBackup(); } catch (e) {} // bij het opstarten bestaat de herinnering nog niet
   }
 
   /* ================= Thema ================= */
@@ -2637,7 +2652,7 @@
         });
         msgs.push(f.name + ": " + (got ? got + " maand(en)" : "niet herkend"));
       }
-      LS.set("energie_hist_v1", hist);
+      LS.set("energie_hist_v1", ownHist());
       status.textContent = "✓ " + msgs.join(" · ");
       afterHistChange();
       if (wizXlsx) wizXlsxDone(gotMonths);
@@ -2665,8 +2680,8 @@
     });
   }
   document.getElementById("clearHistBtn").onclick = () => {
-    if (!confirm("Alle geüploade historie wissen?")) return;
-    hist = {}; histTemp = {}; degreeDays = {}; LS.set("energie_hist_v1", hist); LS.set("energie_histtemp_v1", histTemp); LS.set("energie_gd_v1", degreeDays);
+    if (!confirm("Alle zelf geüploade historie wissen? De historie die al in het dashboard staat, blijft staan.")) return;
+    hist = Object.assign({}, REPO_HIST); histTemp = {}; degreeDays = {}; LS.set("energie_hist_v1", {}); LS.set("energie_histtemp_v1", histTemp); LS.set("energie_gd_v1", degreeDays);
     afterHistChange();
   };
   function afterHistChange() {
@@ -2709,13 +2724,52 @@
   };
 
   /* ================= Back-up ================= */
-  document.getElementById("exportBtn").onclick = () => {
+  /* ---- Back-up maken + herinnering ---- */
+  const BK_KEY = "energie_backup_v1"; // {at: "JJJJ-MM-DD", sig}
+  // vingerafdruk van wat alleen in de browser staat (contracten, termijnen, eigen historie, warmtepomp-start)
+  function dataSig() {
+    const t = JSON.stringify([contracts.filter(c => !c.placeholder && !c.demo), termijnen, ownHist(), wpStart]);
+    let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return String(h);
+  }
+  async function makeBackup() {
+    const name = "energie-backup-" + todayKey() + ".json";
+    const text = JSON.stringify({ app: "mijn-energie", versie: 2, contracts, termijnen, hist, histTemp, degreeDays, wpStart, bron: BRON_EIGEN ? "eigen" : "site" }, null, 1);
+    const file = new File([text], name, { type: "application/json" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Mijn Energie back-up" }); // iPad/iPhone: kies 'Bewaar in Bestanden'
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+    } catch (e) { if (e && e.name === "AbortError") return false; throw e; }
+    LS.set(BK_KEY, { at: todayKey(), sig: dataSig() });
+    try { localStorage.removeItem("energie_backup_later_v1"); } catch (e) {}
+    checkBackup();
+    return true;
+  }
+  function checkBackup() {
+    const band = document.getElementById("backupBand"); if (!band) return;
+    const own = contracts.some(c => !c.placeholder && !c.demo) || Object.keys(ownHist()).length > 0;
+    const bk = LS.get(BK_KEY, null), later = LS.get("energie_backup_later_v1", "");
+    let msg = "";
+    if (own && !LS.get(DEMO_KEY, null)) {
+      if (!bk) msg = "Je hebt nog geen back-up van je contracten en termijnbedragen. Die staan alleen op dit apparaat.";
+      else if (bk.sig !== dataSig()) msg = "Je hebt iets gewijzigd sinds je laatste back-up (" + fmtDate(bk.at) + ").";
+      else if (daysBetween(bk.at, todayKey()) > 30) msg = "Je laatste back-up is van " + fmtDate(bk.at) + ".";
+    }
+    const show = !!msg && !(later && later > todayKey());
+    band.style.display = show ? "" : "none";
+    if (show) document.getElementById("backupBandText").textContent = msg + " Tik op 'Back-up maken' en kies 'Bewaar in Bestanden' (iCloud Drive).";
+  }
+  document.getElementById("backupNowBtn").onclick = () => makeBackup().catch(e => alert("Back-up maken lukte niet: " + e.message));
+  document.getElementById("backupLaterBtn").onclick = () => { LS.set("energie_backup_later_v1", addDays(todayKey(), 3)); checkBackup(); };
+  document.getElementById("exportBtn").onclick = async () => {
     commit();
-    const blob = new Blob([JSON.stringify({ app: "mijn-energie", versie: 2, contracts, termijnen, hist, histTemp, degreeDays, wpStart, bron: BRON_EIGEN ? "eigen" : "site" }, null, 1)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "energie-backup-" + todayKey() + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
-    document.getElementById("backupStatus").textContent = "✓ Back-up gedownload.";
+    try { if (await makeBackup()) document.getElementById("backupStatus").textContent = "✓ Back-up gemaakt."; }
+    catch (e) { document.getElementById("backupStatus").textContent = "Fout: " + e.message; }
   };
   const importInput = document.getElementById("importFileInput");
   document.getElementById("importBtn").onclick = () => importInput.click();
@@ -3854,6 +3908,7 @@
   };
   if (!ALL_DATES.length && histMonths().length) { state.mode = "year"; state.cursorDate = dataBounds()[1]; }
   renderAll();
+  checkBackup();
   if (!ALL_DATES.length && !histMonths().length) document.getElementById("periodLabel").textContent = BRON_EIGEN ? "Nog geen verbruik toegevoegd" : "Geen data gevonden (alle_data.js)";
   fetchHistTemps();
 </script>

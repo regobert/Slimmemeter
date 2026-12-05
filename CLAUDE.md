@@ -46,7 +46,13 @@
 
 - **Eerst vragen bij extra kosten**: bouw niets dat de gebruiker (doorlopend) geld kost (betaalde API's zoals de Anthropic API,
   abonnementen, hosting) zonder dat vooraf voor te leggen. Een "Vraag het Claude"-knop met eigen API-sleutel is daarom weer verwijderd.
-- **Persoonlijke gegevens nooit in de repository**: contracten, tarieven, termijnen en Excel-historie
+- **Historie in de repository** (keuze gebruiker 5 dec 2026): `historie_data.js` (`window.HISTORIE_DATA`, maandtotalen 2018–nov 2026
+  uit de Excel-exports) wordt samengevoegd met eigen uploads (`hist = REPO_HIST + localStorage`, browser gaat voor; in localStorage
+  alleen wat afwijkt, `ownHist()`). In bron `eigen` wordt HISTORIE_DATA genegeerd.
+- **Back-upherinnering** (`#backupBand`, `checkBackup`, `makeBackup`): `energie_backup_v1` = {at, sig}; melding bij geen back-up,
+  wijziging sinds de laatste (vingerafdruk `dataSig`) of > 30 dagen; "Later" = 3 dagen (`energie_backup_later_v1`).
+  Back-up via `navigator.share` (iPad: Bewaar in Bestanden), anders download. Let op: een beginscherm-app verwijderen wist zijn opslag.
+- **Persoonlijke gegevens nooit in de repository**: contracten, tarieven en termijnen
   staan alleen in `localStorage` van de browser (`energie_contracts_v1`, `energie_termijnen_v1`,
   `energie_hist_v1`, `energie_histtemp_v1`, `energie_gd_v1`, `energie_wp_v1`, `energie_theme_v2`,
   `energie_welkom_v1` = startpaneel verborgen).
