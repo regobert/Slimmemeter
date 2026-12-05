@@ -2736,15 +2736,22 @@
     const name = "energie-backup-" + todayKey() + ".json";
     const text = JSON.stringify({ app: "mijn-energie", versie: 2, contracts, termijnen, hist, histTemp, degreeDays, wpStart, bron: BRON_EIGEN ? "eigen" : "site" }, null, 1);
     const file = new File([text], name, { type: "application/json" });
+    const download = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    const touch = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Mijn Energie back-up" }); // iPad/iPhone: kies 'Bewaar in Bestanden'
-      } else {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(file); a.download = name;
-        document.body.appendChild(a); a.click(); a.remove();
-      }
-    } catch (e) { if (e && e.name === "AbortError") return false; throw e; }
+      if (window.showSaveFilePicker && !touch) {
+        // computer (Chrome/Edge): zelf de plek kiezen, bijv. de map Google Drive
+        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: "Back-up Mijn Energie", accept: { "application/json": [".json"] } }] });
+        const w = await h.createWritable(); await w.write(text); await w.close();
+      } else if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+        // iPad/iPhone/Android: deelvenster, kies Google Drive of 'Bewaar in Bestanden'
+        try { await navigator.share({ files: [file], title: "Mijn Energie back-up" }); }
+        catch (e) { if (e && e.name === "AbortError") throw e; download(); }
+      } else download();
+    } catch (e) {
+      if (e && e.name === "AbortError") return false;
+      download(); // anders altijd gewoon downloaden
+    }
     LS.set(BK_KEY, { at: todayKey(), sig: dataSig() });
     try { localStorage.removeItem("energie_backup_later_v1"); } catch (e) {}
     checkBackup();
@@ -2762,7 +2769,7 @@
     }
     const show = !!msg && !(later && later > todayKey());
     band.style.display = show ? "" : "none";
-    if (show) document.getElementById("backupBandText").textContent = msg + " Tik op 'Back-up maken' en kies 'Bewaar in Bestanden' (iCloud Drive).";
+    if (show) document.getElementById("backupBandText").textContent = msg + " Tik op 'Back-up maken' en bewaar het bestand op een veilige plek, bijvoorbeeld in Google Drive.";
   }
   document.getElementById("backupNowBtn").onclick = () => makeBackup().catch(e => alert("Back-up maken lukte niet: " + e.message));
   document.getElementById("backupLaterBtn").onclick = () => { LS.set("energie_backup_later_v1", addDays(todayKey(), 3)); checkBackup(); };

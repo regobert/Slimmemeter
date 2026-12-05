@@ -51,7 +51,8 @@
   alleen wat afwijkt, `ownHist()`). In bron `eigen` wordt HISTORIE_DATA genegeerd.
 - **Back-upherinnering** (`#backupBand`, `checkBackup`, `makeBackup`): `energie_backup_v1` = {at, sig}; melding bij geen back-up,
   wijziging sinds de laatste (vingerafdruk `dataSig`) of > 30 dagen; "Later" = 3 dagen (`energie_backup_later_v1`).
-  Back-up via `navigator.share` (iPad: Bewaar in Bestanden), anders download. Let op: een beginscherm-app verwijderen wist zijn opslag.
+  Back-up: computer (Chrome/Edge) `showSaveFilePicker` (plek kiezen, bijv. Google Drive-map); touch-apparaten `navigator.share`;
+  bij fouten (Windows gaf "Permission denied" op share) altijd download. Let op: een beginscherm-app verwijderen wist zijn opslag.
 - **Persoonlijke gegevens nooit in de repository**: contracten, tarieven en termijnen
   staan alleen in `localStorage` van de browser (`energie_contracts_v1`, `energie_termijnen_v1`,
   `energie_hist_v1`, `energie_histtemp_v1`, `energie_gd_v1`, `energie_wp_v1`, `energie_theme_v2`,
