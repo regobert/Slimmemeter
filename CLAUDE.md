@@ -20,13 +20,17 @@
   Grafiekkeuze (`#swSel`, `energie_swsel_v1`): lopend seizoen, beste/slechtste (per temperatuurklasse min/max over volledige
   seizoenen met omslagpunt, tooltip noemt het seizoen) en losse seizoenen; standaard lopend + beste + slechtste.
 
-## Experiment nachtverlaging (lopend)
+## Experiment nachtverlaging (afgerond 6 dec 2026)
 
 - Thermostaat (Remeha, Zone1): week 1 = zo 22 nov t/m za 28 nov 2026 met verlaging: 18,5 °C van 21:00 tot 07:30, 19,5 °C overdag.
   Week 2 = zo 29 nov t/m za 5 dec: dag en nacht 19,5 °C. Daarna vergelijken (ketelgas 05–09 u, ketel_in, WP-stroom, per graaddag, in euro's).
 - Week 1 (22–28 nov) was streng koud (daggemiddeld −3,2 tot +1,6 °C): 74 m³ gas; 25–28 nov stond de warmtepomp helemaal uit
   (alleen ketel, ~0,5–0,65 m³/uur dag én nacht). Week-1-gegevens zeggen daardoor vooral iets over nachtverlaging met alleen de ketel.
-  Herinnering voor de vergelijking: zo 6 dec 09:30.
+- Week 2 (29 nov–5 dec, geen verlaging) was zacht (+2 tot +7 °C), dus geen vergelijking in het vorstregime mogelijk.
+  Bij 4–8 °C: zonder verlaging warmte/GD 6,70 vs 5,76 kWh, WP-stroom 20,6 vs 13,2 kWh/dag, ochtendgas 0,17 vs 0,43 m³/dag.
+  Het verschil is groter dan natuurkundig te verklaren door 1 °C verlaging (max ~2,9 kWh warmte/nacht): weer, minder zon in
+  december en een nog afgekoeld huis na de vorstweek spelen mee. Conclusie: geen duidelijke winnaar, verschil hooguit enkele euro's
+  per maand; advies: verlaging van 1 °C mag blijven (vooral zinvol bij vorst, als de ketel alles doet).
 - Uitgangspunt uit de analyse van 20 okt–21 nov: warmte/dag ≈ 104 − 6,6 × T_buiten kWh (≈ 274 W/K), COP nov 4,2;
   op koude dagen ~1 m³ extra ketelgas tussen 05 en 09 u.
 
