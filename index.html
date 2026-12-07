@@ -3294,11 +3294,16 @@
     // samenvatting: bij alle jaren het laatste volledige jaar + totaal, anders de gekozen periode
     let ref, refLbl, per, perN;
     if (v.level === "year") {
-      const anyWp = rows.some(r => r.wpDays > 0);
-      const full = rows.filter(r => isFull(r) && r.ret > 0 && (r.wpDays > 0 || !anyWp));
-      ref = full.length ? full[full.length - 1] : rows[rows.length - 1];
-      refLbl = isFull(ref) ? ref.key : ref.key + " t/m " + MONTHS_SHORT[+ref.last.slice(5, 7) - 1];
-      per = "per maand"; perN = isFull(ref) ? 12 : Math.max(1, +ref.last.slice(5, 7));
+      // alle jaren samen
+      ref = rows.reduce((a, r) => {
+        ["ret", "retEur", "wpUit", "wpIn", "gasM3", "gasEur", "elecEur", "wpEur", "total", "wpDays"].forEach(f => a[f] += r[f]);
+        a.retEst = a.retEst || r.retEst; a.wpEst = a.wpEst || r.wpEst; return a;
+      }, { ret: 0, retEur: 0, wpUit: 0, wpIn: 0, gasM3: 0, gasEur: 0, elecEur: 0, wpEur: 0, total: 0, wpDays: 0, retEst: false, wpEst: false,
+           key: "", e: "", last: "" });
+      ref.e = ref.last = rows[rows.length - 1].e; // telt als volledig
+      refLbl = "alle jaren (" + rows[0].key + "–" + rows[rows.length - 1].key + ")";
+      const lastR = rows[rows.length - 1];
+      per = "per jaar"; perN = Math.max(1, rows.length - 1 + (isFull(lastR) ? 1 : +lastR.last.slice(5, 7) / 12));
     } else {
       const b = v.level === "month" ? { key: v.key, s: v.key + "-01-01", e: v.key + "-12-31" } : { key: v.key, s: v.key + "-01", e: monthEnd(v.key) };
       ref = savingsFor([b], false)[0];
@@ -3312,8 +3317,8 @@
       ref.wpDays ? nf0.format(ref.gasM3) + " m³ gas minder (" + euro0(ref.gasEur) + "), " + nf0.format(ref.wpIn) + " kWh stroom (" + euro0(ref.elecEur) + ")" : "geen warmtepompdata in deze periode");
     card("Samen — " + refLbl, euro0(ref.total) + est(ref, ref.retEst || ref.wpEst), "≈ " + (per === "per dag" ? euro(ref.total / perN) : euro0(ref.total / perN)) + " " + per);
     if (v.level === "year") {
-      const tot = rows.reduce((a, r) => ({ ret: a.ret + r.retEur, wp: a.wp + r.wpEur }), { ret: 0, wp: 0 });
-      card("Totaal sinds " + rows[0].key, euro0(tot.ret + tot.wp), "teruglevering " + euro0(tot.ret) + " + warmtepomp " + euro0(tot.wp));
+      const fullY = rows.filter(r => isFull(r)), ly = fullY.length ? fullY[fullY.length - 1] : rows[rows.length - 1];
+      card("Laatste volledige jaar (" + ly.key + ")", euro0(ly.total) + est(ly, ly.retEst || ly.wpEst), "teruglevering " + euro0(ly.retEur) + " + warmtepomp " + euro0(ly.wpEur));
     }
     // grafiek: tik op een staaf om in te zoomen
     if (window.Chart) {

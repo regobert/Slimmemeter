@@ -91,7 +91,7 @@
 - Nieuwe gebruiker krijgt een contract met `placeholder: true` (voorbeeldtarieven, melding `#exampleNote`);
   `commit()` verwijdert het zodra er een eigen contract is.
 - Inzichten: tabellen standaard ingeklapt (`details.ins-tbl`). Besparingsgrafiek zoomt in met een tik: jaren → maanden → dagen
-  (`saveView`, navigatie `#saveNav`); de kaartjes erboven volgen de gekozen periode.
+  (`saveView`, navigatie `#saveNav`); de kaartjes erboven volgen de gekozen periode (bij "alle jaren": totalen alle jaren + laatste volledige jaar).
   Bladeren met ‹ › (`saveStep`), vegen op de grafiek of pijltjestoetsen: per jaar (maandweergave) of per maand (dagweergave).
 - Vergelijken: periodes worden automatisch uit de gegevens opgebouwd. Keuze `#cmpCut` (`energie_cmpcut_v1`): standaard "Hele periodes"
   (lopende periode als lichte staaf, niet in het gemiddelde) of "Tot dezelfde datum" (alle periodes afgekapt op de datum van nu).
