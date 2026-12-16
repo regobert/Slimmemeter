@@ -26,6 +26,8 @@ jobs:
       - run: pip install requests
 
       - name: Gegevens ophalen
+        id: meter
+        continue-on-error: true   # lukt dit niet, dan gaan warmtepomp en opslaan gewoon door
         env:
           SMP_API_KEY: ${{ secrets.SLIMME_METER_RJE || secrets.SMP_API_KEY }}
         run: python scripts/update_data.py
@@ -49,3 +51,9 @@ jobs:
             git commit -m "Energiedata bijgewerkt $(date +%Y-%m-%d)"
             git push
           fi
+
+      - name: Melding slimme meter
+        if: steps.meter.outcome == 'failure'
+        run: |
+          echo "::error::De slimme-meterdata kon niet worden opgehaald (zie de stap 'Gegevens ophalen'). De warmtepompdata is wel bijgewerkt."
+          exit 1

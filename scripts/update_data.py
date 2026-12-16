@@ -51,7 +51,10 @@ def haal_meterdata(data, api_key):
     r = requests.get(f"{BASE_URL}/connections", headers=headers, timeout=30)
     if r.status_code != 200:
         hint = ""
-        if r.status_code in (401, 403):
+        if r.status_code == 403 and "plus" in r.text.lower():
+            hint = (" -> De Slimmemeterportal geeft de API alleen nog vrij voor Plus-gebruikers (betaald abonnement)."
+                    " Zonder Plus kan de meterdata niet automatisch worden opgehaald.")
+        elif r.status_code in (401, 403):
             hint = (" -> Sleutel geweigerd. Controleer of de secret exact dezelfde sleutel bevat als SMP_API_KEY"
                     " in je .env, of dat Slimmemeterportal verzoeken vanaf GitHub-servers blokkeert.")
         sys.exit(f"Fout bij ophalen aansluitingen ({r.status_code}): {r.text[:200]}{hint}")
