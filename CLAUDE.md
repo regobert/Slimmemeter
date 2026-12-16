@@ -47,7 +47,8 @@
   van de gebruiker staat uit (die overschreef eerder `index.html` met een oude versie).
 - **Sinds 16 dec 2026 weigert de Slimmemeterportal-API de sleutel: "Allowed only for Plus users" (403).** Meterdata loopt t/m
   14 dec 2026. De stap "Gegevens ophalen" heeft `continue-on-error`, zodat Remeha en opslaan doorgaan; een slotstap meldt de fout.
-  Alternatief (Plus-abonnement of andere bron) nog niet gekozen — kosten eerst aan de gebruiker voorleggen.
+  16 dec 2026: gebruiker kiest een Plus-abonnement (Raspberry Pi met P1-kabel was overal uitverkocht). `TERUGKIJKEN_DAGEN` = 14,
+  dus gemiste dagen worden bijgehaald zolang Plus binnen ~2 weken actief is. Omnik-omvormer (192.168.1.226?, geen webpagina) nog open.
 
 ## Belangrijke afspraken
 
