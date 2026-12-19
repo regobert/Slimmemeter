@@ -1,0 +1,57 @@
+name: Oudere dagdata ophalen
+
+# Eenmalige, hervatbare taak: haalt verbruik per dag van vóór de dagelijkse meterdata op bij de Slimmemeterportal
+# en bewaart het compact in dag_historie.js. Start vanzelf als dit bestand of het script wordt gewijzigd,
+# en kan handmatig opnieuw worden gestart (tabblad Actions) als een run de tijdslimiet haalde.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dag-historie.yml"
+      - "scripts/dag_historie.py"
+  workflow_dispatch:
+    inputs:
+      van:
+        description: "Vanaf datum (JJJJ-MM-DD)"
+        required: false
+        default: "2016-01-01"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: energiedata
+  cancel-in-progress: false
+
+jobs:
+  historie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Dagdata ophalen
+        env:
+          SMP_API_KEY: ${{ secrets.SLIMME_METER_RJE || secrets.SMP_API_KEY }}
+          VAN: ${{ github.event.inputs.van || '2016-01-01' }}
+        run: python scripts/dag_historie.py
+
+      - name: Opslaan in repository
+        if: always()
+        run: |
+          git config user.name "energiedata-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f dag_historie.js ]; then git add dag_historie.js; fi
+          if git diff --cached --quiet; then
+            echo "Geen nieuwe gegevens."
+          else
+            git commit -m "Oudere dagdata bijgewerkt $(date +%Y-%m-%d)"
+            git pull --rebase origin main
+            git push
+          fi

@@ -13,6 +13,7 @@
   <script src="alle_data.js"></script>
   <script src="remeha_data.js"></script>
   <script src="historie_data.js"></script>
+  <script src="dag_historie.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -1176,7 +1177,9 @@
   const BRON_EIGEN = LS.get(BRON_KEY, "") === "eigen";
   if (BRON_EIGEN) { window.ENERGIE_DATA = {}; window.REMEHA_DATA = {}; }
   const RAW_DATA = window.ENERGIE_DATA || {};
-  const ALL_DATES = Object.keys(RAW_DATA).sort();
+  // oudere dagen (vóór de dagelijkse meterdata), compact per uur opgeslagen in dag_historie.js
+  const DAG_HIST = BRON_EIGEN ? {} : (window.DAG_HISTORIE || {});
+  const ALL_DATES = [...new Set([...Object.keys(RAW_DATA), ...Object.keys(DAG_HIST)])].sort();
   const DAILY_MONTHS = new Set(ALL_DATES.map(k => k.slice(0, 7)));
   const HENGELO = { lat: 52.2658, lon: 6.7931 };
 
@@ -1340,6 +1343,15 @@
   /* ================= Dagaggregatie (slimme meter) ================= */
   const DAY = {};
   ALL_DATES.forEach(key => {
+    if (!RAW_DATA[key] && DAG_HIST[key]) { // oudere dag: al per uur samengevat
+      const c = DAG_HIST[key], arr = (x, def) => Array.from({ length: 24 }, (_, i) => (x && x[i] !== undefined && x[i] !== null) ? +x[i] : def);
+      const hTemp = arr(c.t, null), valid = hTemp.filter(t => t !== null);
+      DAY[key] = { afnHigh: +c.ah || 0, afnLow: +c.al || 0, retHigh: +c.rh || 0, retLow: +c.rl || 0,
+        hAfn: arr(c.a, 0), hRet: arr(c.r, 0), hGas: arr(c.g, 0), hTemp,
+        gas: arr(c.g, 0).reduce((a, b) => a + b, 0), sluimerW: c.s === undefined ? null : +c.s,
+        temp: c.tg !== undefined ? +c.tg : (valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null) };
+      return;
+    }
     const raw = RAW_DATA[key] || {};
     const d = {
       afnHigh: 0, afnLow: 0, retHigh: 0, retLow: 0, gas: 0,

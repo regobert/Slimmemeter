@@ -50,6 +50,11 @@
   16 dec 2026: gebruiker kiest een Plus-abonnement (Raspberry Pi met P1-kabel was overal uitverkocht). `TERUGKIJKEN_DAGEN` = 14,
   dus gemiste dagen worden bijgehaald zolang Plus binnen ~2 weken actief is. Omnik-omvormer (192.168.1.226?, geen webpagina) nog open.
 
+- **Oudere dagdata** (19 dec 2026): `scripts/dag_historie.py` + `.github/workflows/dag-historie.yml` (start bij push van die bestanden
+  of handmatig; hervatbaar, max ~5,3 u) halen per dag op bij de Slimmemeterportal (Plus) en schrijven `dag_historie.js`
+  (`window.DAG_HISTORIE`: per dag ah/al/rh/rl, uurreeksen a/r/g/t, tg, s). Alleen volledige maanden; anders blijven de
+  maandtotalen. `index.html` voegt deze dagen toe aan `ALL_DATES`/`DAY` (meterdata in alle_data.js gaat voor). Logs: alleen aantallen.
+
 ## Belangrijke afspraken
 
 - **Eerst vragen bij extra kosten**: bouw niets dat de gebruiker (doorlopend) geld kost (betaalde API's zoals de Anthropic API,
