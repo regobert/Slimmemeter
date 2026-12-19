@@ -54,6 +54,8 @@
   of handmatig; hervatbaar, max ~5,3 u) halen per dag op bij de Slimmemeterportal (Plus) en schrijven `dag_historie.js`
   (`window.DAG_HISTORIE`: per dag ah/al/rh/rl, uurreeksen a/r/g/t, tg, s). Alleen volledige maanden; anders blijven de
   maandtotalen. `index.html` voegt deze dagen toe aan `ALL_DATES`/`DAY` (meterdata in alle_data.js gaat voor). Logs: alleen aantallen.
+  Resultaat 19 dec 2026: 3.347 dagen, 1 mei 2017 t/m 30 sep 2026 (1,8 MB); ontbrekende maanden 2018-05, 2021-10, 2022-03
+  (daar maandtotalen). Dagsommen wijken < ~1 kWh/m³ per maand af van de Excel-maandtotalen.
 
 ## Belangrijke afspraken
 
